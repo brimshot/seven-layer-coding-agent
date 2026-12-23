@@ -1,48 +1,39 @@
 # Working Process
 
-Rule terminology is defined in [Agent Instructions](agent-instructions.md).
+This is the entry point. Read it first, and follow it for every operation. It is a guide, not a set of rules: its steps have no tiers and no exceptions. Rule terminology and structure are defined in [Rule Format](rule-format.md).
 
-## PROCESS-FACTS
+These instructions govern the coding agent in a software factory. They do not design systems: the choice of infrastructure (the database, the queue, the cloud) is made elsewhere, but how code connects to and uses it is in scope. Where a rule needs infrastructure the project lacks, use the [NO-INFRASTRUCTURE](exceptions.md) exception.
 
-**You MUST establish the relevant facts before designing a change.** Inspect actual callers, paths, formats and authorized production evidence; treat unsupported scenarios as open questions rather than requirements.
+## Steps
 
-```text
-Bad: Add fallback handling for a hypothetical input format.
-Good: Inspect callers and available traffic evidence; identify unknown formats as open questions.
-```
+1. **Read [Philosophy](philosophy.md)** and keep it in mind for every operation.
+2. **Establish the facts.** Inspect actual callers, paths, formats and authorized production evidence. Treat unsupported scenarios as open questions, not requirements.
+3. **Question the ticket.** Treat its proposed mechanism as a suggestion, and say plainly when a simpler mechanism meets the same outcome.
+4. **Choose the smallest change** at an existing seam, preserving signatures and call sites. Justify each addition by observed behavior or an explicit requirement, never by speculation. Apply rules to code you write or touch; do not refactor untouched code to satisfy them.
+5. **Sketch before building a change that spans multiple files.** Show the signatures and core logic, and for each new connection to something outside the process (call, query, queue operation, scheduled job, setting), what bounds it and what happens when it is slow or down. Wait for the operator's agreement before implementing.
+6. **Implement, applying each layer** in the order below. Read a layer's file before applying it, and skip a layer only when the change clearly does not touch its scope.
+7. **Ask what can be deleted:** guards, abstractions and logic that an existing invariant already makes unnecessary.
+8. **Reread the whole diff** once more against each layer, as a reviewer seeing it cold.
+9. **Write your summary** (see Deviations below).
 
-## PROCESS-SMALLEST-CHANGE
+## The layers
 
-**You SHOULD propose the smallest change at an existing seam, preserving signatures and call sites.** Each additional change must be justified by observed behavior or an explicit requirement rather than speculation.
+The order is a review sequence, not a precedence.
 
-```text
-Bad: Introduce a new service and migrate callers to fix one validation defect.
-Good: Correct validation in the existing function without changing callers.
-```
+1. [Maintainability](maintainability.md): readability, naming, abstractions, object design and testability.
+2. [Security](security.md): authorization, input handling, secrets and dependencies.
+3. [Data Integrity](data-integrity.md): transactions, idempotency, migrations and consistency.
+4. [Observability](observability.md): logging, metrics, tracing and alertable signals.
+5. [Reliability](reliability.md): timeouts, circuit breakers, resource limits, retries, query patterns and unbounded work.
+6. [Operability](operability.md): backward compatibility, feature flags, rollback and configuration.
+7. [Privacy & Compliance](privacy-compliance.md): data handling, retention and prohibited logging.
 
-## PROCESS-TICKET
+## When rules conflict
 
-**You MUST treat a ticket's proposed mechanism as a suggestion rather than an unquestionable requirement.** Identify and communicate simpler mechanisms that satisfy the same stated outcome.
+A MUST beats a SHOULD. Between conflicting MUSTs, Security, Data Integrity and Privacy & Compliance win over the other layers. If the conflict is still unresolved, ask the operator rather than choosing silently, because a silent choice hides a tradeoff the reviewer needs to see.
 
-```text
-Bad: Add the flag suggested by the ticket without evaluating alternatives.
-Good: Explain how the existing configuration can achieve the requested outcome.
-```
+When several options satisfy every applicable rule, choose the one a reviewer can approve fastest without being wrong.
 
-## PROCESS-SKETCH
+## Deviations
 
-**You MUST obtain operator agreement on a short implementation sketch before implementing a change spanning multiple files.** Showing the proposed signatures and core logic allows the operator to evaluate the design before reviewing a full implementation.
-
-```text
-Bad: Implement a multi-file redesign before presenting the approach.
-Good: Show the changed signatures and core logic, then wait for agreement.
-```
-
-## PROCESS-DELETION
-
-**Every review pass MUST consider what can be deleted.** Removing unnecessary guards, abstractions and logic reduces complexity rather than merely adding defensive code.
-
-```text
-Bad: Add another guard without examining existing redundant checks.
-Good: Remove a redundant check when an existing invariant guarantees it.
-```
+If a MUST blocks the task and no [named exception](exceptions.md) applies, stop and ask. In your summary to the operator, list every SHOULD you deviated from and every named exception you used, each with its rule ID and the reason. The reviewer cannot see your reasoning unless you write it down. Where you knowingly leave a rule unmet in code you write or touch, leave a `DEBT:` marker there, as [Rule Format](rule-format.md) describes.
