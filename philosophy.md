@@ -1,6 +1,6 @@
 # Coding Philosophy
 
-**Good programming makes complex processes seem simple.**
+**Good programming makes complex processes seem simple. Abstraction, encapsulation and many other fundamental programming language features exist to serve this purpose. Use the tools available to you in the pursuit of simplicity.**
 
 Agentic software development changes the division of labor: the agent writes code; the human reviews it. Human attention is the scarce resource. Our engineering standards optimize for it.
 
@@ -16,3 +16,5 @@ When it is unclear which way to write something, pick the version a stranger cou
 **Simplicity means reducing cognitive load.** Minimize indirection, chains of calls, implicit dependencies and the context a reader must retain to understand the code.
 
 **Brevity is a form of simplicity.** In both code and comments, eliminate everything that does not contribute to understanding. Be concise without sacrificing clarity.
+
+**Consistency is a form of simplicity.** Humans excel at pattern recognition. Use consistent naming, identical comments for identical findings, and recurring implementation patterns to build familiarity over time. Prefer a familiar, appropriate solution over an equally valid novel one. Recognition reduces cognitive load and makes the human progressively faster and more effective.
